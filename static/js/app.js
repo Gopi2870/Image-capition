@@ -10,3 +10,14 @@ function setProcessingState(isProcessing, btnEl, textEl, defaultLabel = '✨ Gen
         textEl.textContent = isProcessing ? 'Analyzing image with AI...' : defaultLabel;
     }
 }
+
+function initCaptionEditor(captionEl, counterEl) {
+    if (!captionEl) return;
+    const updateCount = () => {
+        if (counterEl) {
+            counterEl.textContent = `${captionEl.innerText.trim().length} chars`;
+        }
+    };
+    captionEl.addEventListener('input', updateCount);
+    updateCount();
+}
