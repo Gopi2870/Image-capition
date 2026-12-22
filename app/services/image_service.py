@@ -105,3 +105,16 @@ def generate_alt_text(caption: str, max_length: int = 125) -> str:
     if len(clean) <= max_length:
         return clean
     return clean[: max_length - 3].rstrip() + "..."
+
+
+SUPPORTED_LANGUAGES = {"en", "es", "fr", "de", "hi", "ja"}
+
+
+def localize_caption_metadata(caption: str, target_lang: str = "en") -> dict:
+    """Return caption metadata tagged with a validated target language."""
+    from app.exceptions import ValidationError
+
+    lang = target_lang.lower().strip()
+    if lang not in SUPPORTED_LANGUAGES:
+        raise ValidationError(f"Unsupported language: {target_lang}")
+    return {"language": lang, "caption": caption.strip()}
