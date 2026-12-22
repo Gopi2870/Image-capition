@@ -58,3 +58,16 @@ def test_assess_image_quality(tmp_path):
 def test_generate_alt_text():
     assert generate_alt_text("a photo of a dog in a park") == "A dog in a park"
     assert len(generate_alt_text("x " * 100)) <= 125
+
+
+def test_analyze_image_endpoint(client, sample_image_bytes):
+    response = client.post(
+        "/images/analyze",
+        data={"image": (sample_image_bytes, "test.png"), "caption": "a dog on a beach"},
+        content_type="multipart/form-data",
+    )
+    assert response.status_code == 200
+    data = response.get_json()
+    assert data["dimensions"]["width"] == 64
+    assert data["scene"] == "outdoor_nature"
+    assert "dog" in data["objects"]
