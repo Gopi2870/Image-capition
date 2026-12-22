@@ -46,3 +46,17 @@ def classify_scene(caption: str) -> str:
         if words & kw_set:
             return scene
     return "general"
+
+
+def extract_dominant_colors(image_path: str, num_colors: int = 3) -> list[str]:
+    """Extract dominant hex colors from an image."""
+    with Image.open(image_path) as img:
+        rgb = img.convert("RGB").resize((100, 100))
+        quantized = rgb.quantize(colors=num_colors)
+        palette = quantized.getpalette() or []
+        counts = sorted(quantized.getcolors() or [], reverse=True)
+        hex_colors: list[str] = []
+        for _count, idx in counts[:num_colors]:
+            r, g, b = palette[idx * 3 : idx * 3 + 3]
+            hex_colors.append(f"#{r:02x}{g:02x}{b:02x}")
+        return hex_colors
