@@ -85,3 +85,14 @@ def assess_image_quality(image_path: str) -> dict:
         hist = gray.getdata()
         avg_brightness = round(sum(hist) / len(hist), 2)
         return {"resolution_tier": tier, "avg_brightness": avg_brightness}
+
+
+def extract_text_from_image(image_path: str) -> str:
+    """Extract embedded text from an image using pytesseract if available."""
+    try:
+        import pytesseract
+
+        with Image.open(image_path) as img:
+            return pytesseract.image_to_string(img).strip()
+    except ImportError:
+        return ""
