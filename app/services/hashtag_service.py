@@ -54,3 +54,16 @@ def score_hashtags(
         scored.append((tag, score))
     scored.sort(key=lambda item: (-item[1], item[0]))
     return scored
+
+
+def deduplicate_hashtags(tags: list[str]) -> list[str]:
+    """Remove duplicate hashtags case-insensitively while preserving order."""
+    seen: set[str] = set()
+    unique: list[str] = []
+    for tag in tags:
+        clean = tag.lstrip("#").strip()
+        key = clean.lower()
+        if clean and key not in seen:
+            seen.add(key)
+            unique.append(clean)
+    return unique
