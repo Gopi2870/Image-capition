@@ -45,3 +45,17 @@ def search_history(query: str, limit: int = 20) -> list[CaptionHistory]:
         .limit(limit)
         .all()
     )
+
+
+def filter_history(
+    category: str | None = None,
+    favorites_only: bool = False,
+    limit: int = 20,
+) -> list[CaptionHistory]:
+    """Filter caption history by category and/or favorite status."""
+    q = CaptionHistory.query
+    if category:
+        q = q.filter(CaptionHistory.category == category)
+    if favorites_only:
+        q = q.filter(CaptionHistory.is_favorite.is_(True))
+    return q.order_by(CaptionHistory.created_at.desc()).limit(limit).all()
