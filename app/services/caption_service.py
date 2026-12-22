@@ -61,6 +61,26 @@ def generate_caption(image_path: str) -> str:
     return result[0]["generated_text"]
 
 
+def generate_batch_captions(
+    image_paths: list[str],
+    hashtag_limit: int = 5,
+    **kwargs: Any,
+) -> list[dict[str, str]]:
+    """Generate captions and hashtags for a batch of image paths."""
+    results: list[dict[str, str]] = []
+    for path in image_paths:
+        captions = generate_captions(path, **kwargs)
+        caption = captions[0] if captions else ""
+        results.append(
+            {
+                "image_path": path,
+                "caption": caption,
+                "hashtags": extract_hashtags(caption, limit=hashtag_limit),
+            }
+        )
+    return results
+
+
 def extract_hashtags(caption: str, limit: int = 5) -> str:
     """Extract hashtag strings from a caption."""
     return " ".join(
