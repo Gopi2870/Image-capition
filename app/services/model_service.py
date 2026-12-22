@@ -1,0 +1,41 @@
+"""BLIP model lifecycle and inference service."""
+
+import logging
+from typing import Any, Optional
+from transformers import pipeline
+from app.exceptions import ModelInferenceError
+
+logger = logging.getLogger(__name__)
+
+
+class BLIPModelService:
+    """Manages loading and running the BLIP image-to-text pipeline."""
+
+    def __init__(self, model_name: str = "Salesforce/blip-image-captioning-base") -> None:
+        self.model_name = model_name
+        self._pipeline: Optional[Any] = None
+
+    @property
+    def is_loaded(self) -> bool:
+        """Return True if the model pipeline is currently loaded."""
+        return self._pipeline is not None
+
+    def load(self) -> Any:
+        """Lazily load and return the Hugging Face pipeline."""
+        if self._pipeline is None:
+            try:
+                logger.info("Loading BLIP model: %s", self.model_name)
+                self._pipeline = pipeline("image-to-text", model=self.model_name)
+            except Exception as exc:
+                logger.exception("Failed to load BLIP model: %s", self.model_name)
+                raise ModelInferenceError(f"Failed to load model '{self.model_name}': {exc}") from exc
+        return self._pipeline
+
+    def predict(self, image_input: Any, **kwargs: Any) -> list[dict[str, Any]]:
+        """Run inference on an image path or PIL Image."""
+        model = self.load()
+        try:
+            return model(image_input, **kwargs)
+        except Exception as exc:
+            logger.exception("BLIP inference failed")
+            raise ModelInferenceError(f"Caption inference failed: {exc}") from exc
