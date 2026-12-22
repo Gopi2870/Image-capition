@@ -29,3 +29,19 @@ def get_recent_history(limit: int = 20) -> list[CaptionHistory]:
         .limit(limit)
         .all()
     )
+
+
+def search_history(query: str, limit: int = 20) -> list[CaptionHistory]:
+    """Search caption history by caption text or hashtags."""
+    pattern = f"%{query.strip()}%"
+    return (
+        CaptionHistory.query.filter(
+            db.or_(
+                CaptionHistory.caption.ilike(pattern),
+                CaptionHistory.hashtags.ilike(pattern),
+            )
+        )
+        .order_by(CaptionHistory.created_at.desc())
+        .limit(limit)
+        .all()
+    )
