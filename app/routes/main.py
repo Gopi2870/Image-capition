@@ -1,8 +1,9 @@
 """Main UI routes for image captioning."""
 
 import os
-from flask import Blueprint, current_app, render_template, request
-from app.services.caption_service import extract_hashtags, generate_caption
+from flask import Blueprint, current_app, jsonify, render_template, request
+from app.exceptions import ValidationError
+from app.services.caption_service import extract_hashtags, generate_caption, generate_captions
 from app.utils.image_utils import validate_image_file
 
 main_bp = Blueprint("main", __name__)
@@ -34,3 +35,18 @@ def home():
         )
 
     return render_template("index.html", caption=caption, hashtags=hashtags)
+
+
+@main_bp.route("/regenerate", methods=["POST"])
+def regenerate():
+    """Regenerate a caption for the most recently uploaded image."""
+    image_path = os.path.join(current_app.config["UPLOAD_FOLDER"], "upload.jpg")
+    if not os.path.exists(image_path):
+        raise ValidationError("No uploaded image found to regenerate caption.")
+
+    captions = generate_captions(image_path, do_sample=True, temperature=1.1)
+    caption = captions[0]
+    hashtags = extract_hashtags(
+        caption, limit=current_app.config.get("HASHTAG_LIMIT", 5)
+    )
+    return jsonify({"caption": caption, "hashtags": hashtags}), 200

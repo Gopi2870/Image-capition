@@ -26,3 +26,25 @@ def test_home_post_valid_image(mock_gen, client, sample_image_bytes):
     assert b"a sunny beach with waves" in response.data
     assert b"#a" in response.data
     mock_gen.assert_called_once()
+
+
+def test_regenerate_without_upload(client):
+    response = client.post("/regenerate")
+    assert response.status_code == 400
+    assert "No uploaded image found" in response.get_json()["error"]
+
+
+@patch("app.routes.main.generate_captions", return_value=["a vibrant sunset over ocean"])
+def test_regenerate_with_upload(mock_gens, client, sample_image_bytes, app):
+    import os
+
+    os.makedirs(app.config["UPLOAD_FOLDER"], exist_ok=True)
+    img_path = os.path.join(app.config["UPLOAD_FOLDER"], "upload.jpg")
+    with open(img_path, "wb") as f:
+        f.write(sample_image_bytes.read())
+
+    response = client.post("/regenerate")
+    assert response.status_code == 200
+    data = response.get_json()
+    assert data["caption"] == "a vibrant sunset over ocean"
+    assert "#a" in data["hashtags"]
