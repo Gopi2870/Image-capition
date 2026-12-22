@@ -47,3 +47,13 @@ def validate_image_file(
         raise ValidationError("Uploaded file is not a valid image.") from exc
     finally:
         file_storage.stream.seek(0)
+
+
+def preprocess_image(
+    image_path: str, max_size: tuple[int, int] = (1024, 1024)
+) -> Image.Image:
+    """Open an image, convert to RGB, and resize down if larger than max_size."""
+    with Image.open(image_path) as img:
+        rgb_img = img.convert("RGB")
+        rgb_img.thumbnail(max_size, Image.Resampling.LANCZOS)
+        return rgb_img.copy()
