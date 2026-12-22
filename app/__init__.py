@@ -20,9 +20,11 @@ def create_app(config_name: Optional[str] = None, config_object: Any = None) -> 
     else:
         app.config.from_object(get_config(config_name))
 
+    from app.extensions import db
     from app.logging_config import setup_logging
     from app.exceptions import register_error_handlers
 
+    db.init_app(app)
     setup_logging(app)
     register_error_handlers(app)
 
