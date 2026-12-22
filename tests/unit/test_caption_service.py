@@ -39,3 +39,13 @@ def test_generate_captions_invalid_length():
 
     with pytest.raises(ValidationError, match="Invalid caption length bounds"):
         generate_captions("dummy.jpg", min_length=20, max_length=10)
+
+
+def test_generate_captions_invalid_creativity():
+    import pytest
+    from app.exceptions import ValidationError
+
+    with pytest.raises(ValidationError, match="Temperature"):
+        generate_captions("dummy.jpg", temperature=0.0)
+    with pytest.raises(ValidationError, match="top_p"):
+        generate_captions("dummy.jpg", top_p=1.5)
