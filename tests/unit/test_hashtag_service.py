@@ -3,6 +3,7 @@
 from app.services.hashtag_service import (
     deduplicate_hashtags,
     extract_keywords,
+    format_facebook_hashtags,
     format_instagram_hashtags,
     format_linkedin_hashtags,
     generate_contextual_hashtags,
@@ -47,3 +48,10 @@ def test_format_linkedin_hashtags_pascal_case_and_capped():
     formatted = format_linkedin_hashtags(tags)
     assert len(formatted) == 5
     assert formatted[0] == "#Tech"
+
+
+def test_format_facebook_hashtags_capped():
+    tags = ["fun", "weekend", "friends", "party", "music", "extra"]
+    formatted = format_facebook_hashtags(tags)
+    assert len(formatted) == 5
+    assert formatted[0] == "#fun"
