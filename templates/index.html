@@ -498,7 +498,7 @@
                             <span class="result-label">✨ Generated Caption</span>
                             <button type="button" class="copy-btn" onclick="copyText('captionText', this)">Copy</button>
                         </div>
-                        <p class="caption-text" id="captionText">{{ caption }}</p>
+                        <p class="caption-text" id="captionText" contenteditable="true" aria-label="Generated caption (editable)">{{ caption }}</p>
                     </div>
 
                     <div class="result-card">
