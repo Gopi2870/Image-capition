@@ -441,7 +441,7 @@
     <div class="bg-orb orb-2"></div>
     <div class="bg-orb orb-3"></div>
 
-    <div class="container">
+    <div class="container" role="main">
         <div class="card">
             <div class="header">
                 <div class="badge">
@@ -456,7 +456,7 @@
 
             <form id="uploadForm" method="POST" enctype="multipart/form-data">
                 <div class="upload-zone" id="uploadZone">
-                    <input type="file" name="image" id="imageInput" accept="image/*" required>
+                    <input type="file" name="image" id="imageInput" accept="image/*" aria-label="Upload image for caption generation" required>
 
                     <div id="uploadPlaceholder">
                         <div class="upload-icon-wrap">
