@@ -124,3 +124,28 @@ def enhance_with_emojis(caption: str, max_emojis: int = 3) -> str:
         if len(emojis) >= max_emojis:
             break
     return f"{caption.strip()} {' '.join(emojis)}".strip() if emojis else caption.strip()
+
+
+PLATFORM_LIMITS: dict[str, int] = {
+    "instagram": 2200,
+    "linkedin": 3000,
+    "facebook": 63206,
+    "twitter": 280,
+    "youtube": 5000,
+    "seo": 160,
+}
+
+
+def validate_platform_caption(platform: str, text: str) -> bool:
+    """Validate that caption text is non-empty and within platform character limits."""
+    from app.exceptions import ValidationError
+
+    key = platform.lower().strip()
+    if key not in PLATFORM_LIMITS:
+        raise ValidationError(f"Unsupported platform: {platform}")
+    if not text or not text.strip():
+        raise ValidationError("Caption text cannot be empty.")
+    limit = PLATFORM_LIMITS[key]
+    if len(text) > limit:
+        raise ValidationError(f"Caption exceeds {key} limit of {limit} characters.")
+    return True
