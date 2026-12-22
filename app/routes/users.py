@@ -81,3 +81,25 @@ def dashboard():
     user = _get_current_user()
     recent = [entry.to_dict() for entry in get_recent_history(limit=10)]
     return jsonify({"user": user.to_dict(), "recent_captions": recent}), 200
+
+
+@users_bp.route("/users/preferences", methods=["GET", "PUT"])
+def preferences():
+    """Get or update user theme and caption tone preferences."""
+    user = _get_current_user()
+    if request.method == "PUT":
+        data = request.get_json(silent=True) or {}
+        if "preferred_theme" in data:
+            theme = str(data["preferred_theme"]).lower()
+            if theme not in {"dark", "light"}:
+                raise ValidationError("preferred_theme must be 'dark' or 'light'.")
+            user.preferred_theme = theme
+        if "preferred_tone" in data:
+            user.preferred_tone = str(data["preferred_tone"]).lower()[:30]
+        db.session.commit()
+    return jsonify(
+        {
+            "preferred_theme": user.preferred_theme,
+            "preferred_tone": user.preferred_tone,
+        }
+    ), 200
