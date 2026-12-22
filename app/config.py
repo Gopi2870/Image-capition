@@ -28,6 +28,10 @@ class Config:
     MAX_IMAGE_HEIGHT = int(os.environ.get("MAX_IMAGE_HEIGHT", 4096))
     HASHTAG_LIMIT = int(os.environ.get("HASHTAG_LIMIT", 5))
     LOG_LEVEL = os.environ.get("LOG_LEVEL", "INFO")
+    SQLALCHEMY_DATABASE_URI = os.environ.get(
+        "DATABASE_URL", f"sqlite:///{BASE_DIR / 'app.db'}"
+    )
+    SQLALCHEMY_TRACK_MODIFICATIONS = False
     TESTING = False
     DEBUG = False
 
@@ -44,6 +48,7 @@ class TestingConfig(Config):
     TESTING = True
     DEBUG = True
     LOG_LEVEL = "DEBUG"
+    SQLALCHEMY_DATABASE_URI = "sqlite:///:memory:"
 
 
 class ProductionConfig(Config):
