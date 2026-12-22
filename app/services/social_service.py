@@ -1,6 +1,9 @@
 """Social media and content platform caption formatting service."""
 
-from app.services.hashtag_service import format_instagram_hashtags
+from app.services.hashtag_service import (
+    format_instagram_hashtags,
+    format_linkedin_hashtags,
+)
 
 
 def format_instagram_caption(caption: str, tags: list[str] | None = None) -> str:
@@ -11,3 +14,13 @@ def format_instagram_caption(caption: str, tags: list[str] | None = None) -> str
     hashtag_block = " ".join(format_instagram_hashtags(tags or []))
     combined = f"{clean}\n\n{hashtag_block}" if hashtag_block else clean
     return combined[:2200]
+
+
+def format_linkedin_caption(caption: str, tags: list[str] | None = None) -> str:
+    """Format a caption and hashtags for LinkedIn (max 3,000 chars)."""
+    clean = caption.strip().capitalize()
+    if not clean.endswith((".", "!", "?")):
+        clean += "."
+    hashtag_block = " ".join(format_linkedin_hashtags(tags or []))
+    combined = f"{clean}\n\n{hashtag_block}" if hashtag_block else clean
+    return combined[:3000]
