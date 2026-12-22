@@ -1,7 +1,7 @@
 """User authentication and workspace routes."""
 
-from flask import Blueprint, jsonify, request
-from app.exceptions import ValidationError
+from flask import Blueprint, jsonify, request, session
+from app.exceptions import AppError, ValidationError
 from app.extensions import db
 from app.models.user import User
 
@@ -27,3 +27,25 @@ def register():
     db.session.add(user)
     db.session.commit()
     return jsonify({"user": user.to_dict()}), 201
+
+
+@users_bp.route("/auth/login", methods=["POST"])
+def login():
+    """Authenticate a user and start a session."""
+    data = request.get_json(silent=True) or {}
+    email = (data.get("email") or "").strip().lower()
+    password = data.get("password") or ""
+
+    user = User.query.filter_by(email=email).first()
+    if user is None or not user.check_password(password):
+        raise AppError("Invalid email or password.", status_code=401)
+
+    session["user_id"] = user.id
+    return jsonify({"user": user.to_dict()}), 200
+
+
+@users_bp.route("/auth/logout", methods=["POST"])
+def logout():
+    """Clear the current user session."""
+    session.pop("user_id", None)
+    return jsonify({"message": "Logged out successfully."}), 200
