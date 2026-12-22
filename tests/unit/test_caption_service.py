@@ -1,7 +1,12 @@
 """Unit tests for caption and hashtag service."""
 
 from unittest.mock import MagicMock, patch
-from app.services.caption_service import extract_hashtags, generate_caption, generate_captions
+from app.services.caption_service import (
+    extract_hashtags,
+    generate_batch_captions,
+    generate_caption,
+    generate_captions,
+)
 
 
 def test_extract_hashtags():
@@ -49,3 +54,13 @@ def test_generate_captions_invalid_creativity():
         generate_captions("dummy.jpg", temperature=0.0)
     with pytest.raises(ValidationError, match="top_p"):
         generate_captions("dummy.jpg", top_p=1.5)
+
+
+@patch("app.services.caption_service.generate_captions")
+def test_generate_batch_captions(mock_gen):
+    mock_gen.side_effect = [["a red car"], ["a blue sky"]]
+    batch = generate_batch_captions(["img1.jpg", "img2.jpg"])
+    assert len(batch) == 2
+    assert batch[0]["caption"] == "a red car"
+    assert batch[0]["hashtags"] == "#a #red #car"
+    assert batch[1]["caption"] == "a blue sky"
