@@ -27,6 +27,8 @@ def create_app(config_name: Optional[str] = None, config_object: Any = None) -> 
     register_error_handlers(app)
 
     from app.routes.main import main_bp
+    from app.routes.health import health_bp
 
     app.register_blueprint(main_bp)
+    app.register_blueprint(health_bp)
     return app
