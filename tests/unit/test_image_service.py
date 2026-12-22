@@ -2,6 +2,7 @@
 
 from PIL import Image
 from app.services.image_service import (
+    assess_image_quality,
     classify_image_type,
     classify_scene,
     detect_objects,
@@ -43,3 +44,11 @@ def test_get_image_dimensions(tmp_path):
     Image.new("RGB", (200, 100)).save(p)
     dims = get_image_dimensions(str(p))
     assert dims == {"width": 200, "height": 100, "aspect_ratio": 2.0, "orientation": "landscape"}
+
+
+def test_assess_image_quality(tmp_path):
+    p = tmp_path / "small.png"
+    Image.new("RGB", (64, 64), color=(128, 128, 128)).save(p)
+    quality = assess_image_quality(str(p))
+    assert quality["resolution_tier"] == "low"
+    assert 120 <= quality["avg_brightness"] <= 135

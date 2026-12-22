@@ -73,3 +73,15 @@ def get_image_dimensions(image_path: str) -> dict:
             "aspect_ratio": round(w / h, 2) if h else 0.0,
             "orientation": orientation,
         }
+
+
+def assess_image_quality(image_path: str) -> dict:
+    """Assess image resolution tier and average brightness."""
+    with Image.open(image_path) as img:
+        w, h = img.size
+        pixels = w * h
+        tier = "high" if pixels >= 1_000_000 else ("medium" if pixels >= 250_000 else "low")
+        gray = img.convert("L").resize((64, 64))
+        hist = gray.getdata()
+        avg_brightness = round(sum(hist) / len(hist), 2)
+        return {"resolution_tier": tier, "avg_brightness": avg_brightness}
