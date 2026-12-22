@@ -5,6 +5,7 @@ from app.services.social_service import (
     format_instagram_caption,
     format_linkedin_caption,
     format_product_description,
+    format_seo_description,
     format_twitter_caption,
     format_youtube_description,
 )
@@ -46,3 +47,10 @@ def test_format_youtube_description():
 def test_format_product_description():
     result = format_product_description("a sleek black watch", "ChronoX")
     assert result.startswith("ChronoX: A sleek black watch.")
+
+
+def test_format_seo_description_respects_160_limit():
+    long_cap = "word " * 50
+    result = format_seo_description(long_cap, keyword="AI Vision")
+    assert len(result) <= 160
+    assert result.startswith("AI Vision - ")

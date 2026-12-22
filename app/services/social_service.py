@@ -66,3 +66,13 @@ def format_product_description(caption: str, product_name: str | None = None) ->
         clean += "."
     title = f"{product_name.strip()}: " if product_name and product_name.strip() else ""
     return f"{title}{clean} Designed for everyday quality and visual appeal."
+
+
+def format_seo_description(caption: str, keyword: str | None = None) -> str:
+    """Format an SEO meta description (max 160 chars)."""
+    clean = caption.strip().capitalize()
+    if keyword and keyword.strip() and keyword.lower() not in clean.lower():
+        clean = f"{keyword.strip()} - {clean}"
+    if len(clean) <= 160:
+        return clean
+    return clean[:157].rstrip() + "..."
