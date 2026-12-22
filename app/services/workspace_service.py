@@ -28,3 +28,18 @@ def get_usage_statistics() -> dict:
         "favorite_count": favorites,
         "category_breakdown": dict(categories),
     }
+
+
+def compare_captions(caption_a: str, caption_b: str) -> dict:
+    """Compare two captions by length and Jaccard word similarity."""
+    words_a = set(caption_a.lower().split())
+    words_b = set(caption_b.lower().split())
+    union = words_a | words_b
+    similarity = round(len(words_a & words_b) / len(union), 3) if union else 1.0
+    return {
+        "length_a": len(caption_a),
+        "length_b": len(caption_b),
+        "word_count_a": len(caption_a.split()),
+        "word_count_b": len(caption_b.split()),
+        "jaccard_similarity": similarity,
+    }
