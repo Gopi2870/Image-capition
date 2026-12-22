@@ -1,7 +1,7 @@
 """Unit tests for image intelligence service."""
 
 from PIL import Image
-from app.services.image_service import classify_image_type, detect_objects
+from app.services.image_service import classify_image_type, classify_scene, detect_objects
 
 
 def test_detect_objects():
@@ -17,3 +17,9 @@ def test_classify_image_type(tmp_path):
     p2 = tmp_path / "logo.png"
     Image.new("RGBA", (32, 32)).save(p2)
     assert classify_image_type(str(p2)) == "graphic_with_alpha"
+
+
+def test_classify_scene():
+    assert classify_scene("a sunset over the ocean") == "outdoor_nature"
+    assert classify_scene("a laptop on an office desk") == "indoor"
+    assert classify_scene("abstract pattern") == "general"
