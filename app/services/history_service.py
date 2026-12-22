@@ -59,3 +59,15 @@ def filter_history(
     if favorites_only:
         q = q.filter(CaptionHistory.is_favorite.is_(True))
     return q.order_by(CaptionHistory.created_at.desc()).limit(limit).all()
+
+
+def toggle_favorite(entry_id: int) -> CaptionHistory:
+    """Toggle the favorite status of a caption history entry."""
+    from app.exceptions import ValidationError
+
+    entry = db.session.get(CaptionHistory, entry_id)
+    if entry is None:
+        raise ValidationError(f"Caption history entry {entry_id} not found.")
+    entry.is_favorite = not entry.is_favorite
+    db.session.commit()
+    return entry
