@@ -21,8 +21,10 @@ def create_app(config_name: Optional[str] = None, config_object: Any = None) -> 
         app.config.from_object(get_config(config_name))
 
     from app.logging_config import setup_logging
+    from app.exceptions import register_error_handlers
 
     setup_logging(app)
+    register_error_handlers(app)
 
     from app.routes.main import main_bp
 
