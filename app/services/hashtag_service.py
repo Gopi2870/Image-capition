@@ -67,3 +67,10 @@ def deduplicate_hashtags(tags: list[str]) -> list[str]:
             seen.add(key)
             unique.append(clean)
     return unique
+
+
+def format_instagram_hashtags(tags: list[str], limit: int = 30) -> list[str]:
+    """Format hashtags for Instagram (lowercase, up to 30 tags)."""
+    unique = deduplicate_hashtags(tags)
+    capped = unique[: min(limit, 30)]
+    return [f"#{tag.lower()}" for tag in capped]
