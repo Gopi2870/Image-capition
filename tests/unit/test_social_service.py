@@ -4,6 +4,7 @@ from app.services.social_service import (
     format_facebook_caption,
     format_instagram_caption,
     format_linkedin_caption,
+    format_product_description,
     format_twitter_caption,
     format_youtube_description,
 )
@@ -40,3 +41,8 @@ def test_format_youtube_description():
     result = format_youtube_description("a drone shot of mountains", ["drone", "nature"])
     assert "A drone shot of mountains." in result
     assert "#drone" in result
+
+
+def test_format_product_description():
+    result = format_product_description("a sleek black watch", "ChronoX")
+    assert result.startswith("ChronoX: A sleek black watch.")
