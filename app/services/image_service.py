@@ -60,3 +60,16 @@ def extract_dominant_colors(image_path: str, num_colors: int = 3) -> list[str]:
             r, g, b = palette[idx * 3 : idx * 3 + 3]
             hex_colors.append(f"#{r:02x}{g:02x}{b:02x}")
         return hex_colors
+
+
+def get_image_dimensions(image_path: str) -> dict:
+    """Return width, height, aspect ratio, and orientation of an image."""
+    with Image.open(image_path) as img:
+        w, h = img.size
+        orientation = "landscape" if w > h else ("portrait" if h > w else "square")
+        return {
+            "width": w,
+            "height": h,
+            "aspect_ratio": round(w / h, 2) if h else 0.0,
+            "orientation": orientation,
+        }

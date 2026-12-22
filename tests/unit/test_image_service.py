@@ -6,6 +6,7 @@ from app.services.image_service import (
     classify_scene,
     detect_objects,
     extract_dominant_colors,
+    get_image_dimensions,
 )
 
 
@@ -35,3 +36,10 @@ def test_extract_dominant_colors(tmp_path):
     Image.new("RGB", (64, 64), color=(255, 0, 0)).save(p)
     colors = extract_dominant_colors(str(p), num_colors=1)
     assert colors == ["#ff0000"]
+
+
+def test_get_image_dimensions(tmp_path):
+    p = tmp_path / "wide.png"
+    Image.new("RGB", (200, 100)).save(p)
+    dims = get_image_dimensions(str(p))
+    assert dims == {"width": 200, "height": 100, "aspect_ratio": 2.0, "orientation": "landscape"}
