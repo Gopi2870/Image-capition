@@ -1,8 +1,10 @@
 """Service for generating image captions and hashtags."""
 
+import logging
 from typing import Any, Optional
 from transformers import pipeline
 
+logger = logging.getLogger(__name__)
 _caption_model: Optional[Any] = None
 
 
@@ -10,6 +12,7 @@ def get_caption_model(model_name: str = "Salesforce/blip-image-captioning-base")
     """Lazily initialize and return the Hugging Face image-to-text pipeline."""
     global _caption_model
     if _caption_model is None:
+        logger.info("Loading BLIP model: %s", model_name)
         _caption_model = pipeline("image-to-text", model=model_name)
     return _caption_model
 
