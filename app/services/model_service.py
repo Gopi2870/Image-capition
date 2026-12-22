@@ -39,3 +39,20 @@ class BLIPModelService:
         except Exception as exc:
             logger.exception("BLIP inference failed")
             raise ModelInferenceError(f"Caption inference failed: {exc}") from exc
+
+
+_MODEL_CACHE: dict[str, BLIPModelService] = {}
+
+
+def get_model_service(
+    model_name: str = "Salesforce/blip-image-captioning-base",
+) -> BLIPModelService:
+    """Return a cached BLIPModelService instance for the given model name."""
+    if model_name not in _MODEL_CACHE:
+        _MODEL_CACHE[model_name] = BLIPModelService(model_name=model_name)
+    return _MODEL_CACHE[model_name]
+
+
+def clear_model_cache() -> None:
+    """Clear all cached model service instances."""
+    _MODEL_CACHE.clear()
