@@ -1,7 +1,7 @@
 """Unit tests for caption and hashtag service."""
 
 from unittest.mock import MagicMock, patch
-from app.services.caption_service import extract_hashtags, generate_caption
+from app.services.caption_service import extract_hashtags, generate_caption, generate_captions
 
 
 def test_extract_hashtags():
@@ -17,3 +17,17 @@ def test_generate_caption_mocked(mock_get_model):
     result = generate_caption("dummy.jpg")
     assert result == "a cat on a sofa"
     mock_model.assert_called_once_with("dummy.jpg")
+
+
+@patch("app.services.model_service.get_model_service")
+def test_generate_captions_multiple(mock_get_service):
+    mock_service = MagicMock()
+    mock_service.predict.return_value = [
+        {"generated_text": "a cat on a sofa"},
+        {"generated_text": "a sleeping cat"},
+    ]
+    mock_get_service.return_value = mock_service
+
+    captions = generate_captions("dummy.jpg", num_captions=2)
+    assert captions == ["a cat on a sofa", "a sleeping cat"]
+    mock_service.predict.assert_called_once()
