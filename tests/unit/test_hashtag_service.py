@@ -3,6 +3,7 @@
 from app.services.hashtag_service import (
     deduplicate_hashtags,
     extract_keywords,
+    format_instagram_hashtags,
     generate_contextual_hashtags,
     score_hashtags,
 )
@@ -31,3 +32,10 @@ def test_score_hashtags_ranks_source_keywords_higher():
 def test_deduplicate_hashtags():
     result = deduplicate_hashtags(["#Dog", "dog", "Cat", "#cat", ""])
     assert result == ["Dog", "Cat"]
+
+
+def test_format_instagram_hashtags_caps_at_30():
+    tags = [f"tag{i}" for i in range(40)]
+    formatted = format_instagram_hashtags(tags)
+    assert len(formatted) == 30
+    assert formatted[0] == "#tag0"
