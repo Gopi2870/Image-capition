@@ -10,6 +10,7 @@ from app.services.social_service import (
     format_seo_description,
     format_twitter_caption,
     format_youtube_description,
+    validate_platform_caption,
 )
 
 
@@ -72,3 +73,14 @@ def test_enhance_with_emojis():
     assert "🐶" in result
     assert "🏖️" in result
     assert "🌅" in result
+
+
+def test_validate_platform_caption():
+    import pytest
+    from app.exceptions import ValidationError
+
+    assert validate_platform_caption("twitter", "Short tweet") is True
+    with pytest.raises(ValidationError, match="exceeds twitter limit"):
+        validate_platform_caption("twitter", "x" * 281)
+    with pytest.raises(ValidationError, match="Unsupported platform"):
+        validate_platform_caption("tiktok", "hello")
