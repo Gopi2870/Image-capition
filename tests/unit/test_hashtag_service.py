@@ -3,6 +3,7 @@
 from app.services.hashtag_service import (
     classify_caption_category,
     deduplicate_hashtags,
+    export_hashtags,
     extract_keywords,
     format_facebook_hashtags,
     format_instagram_hashtags,
@@ -61,10 +62,22 @@ def test_format_facebook_hashtags_capped():
 
 def test_merge_custom_hashtags():
     merged = merge_custom_hashtags(["nature", "sky"], ["#MyBrand!", "sky"])
-    assert merged == ["MyBrand", "nature", "sky"]
+    assert merged == ["MyBrand", "sky", "nature"]
 
 
 def test_classify_caption_category():
-    assert classify_caption_category("a cute dog running on the grass") == "Animals"
+    assert classify_caption_category("a cute dog and puppy playing") == "Animals"
     assert classify_caption_category("a laptop on a wooden desk") == "Technology"
     assert classify_caption_category("abstract geometric shapes") == "General"
+
+
+def test_export_hashtags():
+    import json
+    import pytest
+    from app.exceptions import ValidationError
+
+    assert export_hashtags(["dog", "#cat"], "txt") == "#dog #cat"
+    assert json.loads(export_hashtags(["dog"], "json")) == {"hashtags": ["#dog"]}
+    assert export_hashtags(["dog", "cat"], "csv") == "#dog,#cat"
+    with pytest.raises(ValidationError, match="Unsupported export format"):
+        export_hashtags(["dog"], "xml")

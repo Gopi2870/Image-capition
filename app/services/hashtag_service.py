@@ -1,6 +1,7 @@
 """Hashtag intelligence service: keyword extraction, scoring, and formatting."""
 
 from collections import Counter
+import json
 import re
 
 STOPWORDS = {
@@ -111,6 +112,21 @@ def classify_caption_category(caption: str) -> str:
     return best_category
 
 
+def export_hashtags(tags: list[str], fmt: str = "txt") -> str:
+    """Export hashtags in txt, json, or csv format."""
+    from app.exceptions import ValidationError
+
+    normalized = [f"#{t.lstrip('#').strip()}" for t in tags if t.lstrip("#").strip()]
+    fmt_lower = fmt.lower()
+    if fmt_lower == "txt":
+        return " ".join(normalized)
+    if fmt_lower == "json":
+        return json.dumps({"hashtags": normalized})
+    if fmt_lower == "csv":
+        return ",".join(normalized)
+    raise ValidationError(f"Unsupported export format: {fmt}")
+
+
 def format_linkedin_hashtags(tags: list[str], limit: int = 5) -> list[str]:
     """Format hashtags for LinkedIn (PascalCase, up to 5 professional tags)."""
     unique = deduplicate_hashtags(tags)
@@ -158,3 +174,18 @@ def classify_caption_category(caption: str) -> str:
             best_hits = hits
             best_category = category
     return best_category
+
+
+def export_hashtags(tags: list[str], fmt: str = "txt") -> str:
+    """Export hashtags in txt, json, or csv format."""
+    from app.exceptions import ValidationError
+
+    normalized = [f"#{t.lstrip('#').strip()}" for t in tags if t.lstrip("#").strip()]
+    fmt_lower = fmt.lower()
+    if fmt_lower == "txt":
+        return " ".join(normalized)
+    if fmt_lower == "json":
+        return json.dumps({"hashtags": normalized})
+    if fmt_lower == "csv":
+        return ",".join(normalized)
+    raise ValidationError(f"Unsupported export format: {fmt}")
