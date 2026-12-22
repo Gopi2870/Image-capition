@@ -49,3 +49,25 @@ def logout():
     """Clear the current user session."""
     session.pop("user_id", None)
     return jsonify({"message": "Logged out successfully."}), 200
+
+
+def _get_current_user() -> User:
+    user_id = session.get("user_id")
+    if not user_id:
+        raise AppError("Authentication required.", status_code=401)
+    user = db.session.get(User, user_id)
+    if user is None:
+        raise AppError("User not found.", status_code=404)
+    return user
+
+
+@users_bp.route("/users/profile", methods=["GET", "PUT"])
+def profile():
+    """Get or update the authenticated user's profile."""
+    user = _get_current_user()
+    if request.method == "PUT":
+        data = request.get_json(silent=True) or {}
+        if "bio" in data:
+            user.bio = str(data["bio"])[:300]
+        db.session.commit()
+    return jsonify({"user": user.to_dict()}), 200
