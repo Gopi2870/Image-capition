@@ -71,3 +71,16 @@ def toggle_favorite(entry_id: int) -> CaptionHistory:
     entry.is_favorite = not entry.is_favorite
     db.session.commit()
     return entry
+
+
+def cleanup_old_history(days: int = 30) -> int:
+    """Delete non-favorite caption history entries older than `days`."""
+    from datetime import datetime, timedelta, timezone
+
+    cutoff = datetime.now(timezone.utc) - timedelta(days=days)
+    deleted = CaptionHistory.query.filter(
+        CaptionHistory.is_favorite.is_(False),
+        CaptionHistory.created_at < cutoff,
+    ).delete()
+    db.session.commit()
+    return deleted
