@@ -1,7 +1,12 @@
 """Unit tests for image intelligence service."""
 
 from PIL import Image
-from app.services.image_service import classify_image_type, classify_scene, detect_objects
+from app.services.image_service import (
+    classify_image_type,
+    classify_scene,
+    detect_objects,
+    extract_dominant_colors,
+)
 
 
 def test_detect_objects():
@@ -23,3 +28,10 @@ def test_classify_scene():
     assert classify_scene("a sunset over the ocean") == "outdoor_nature"
     assert classify_scene("a laptop on an office desk") == "indoor"
     assert classify_scene("abstract pattern") == "general"
+
+
+def test_extract_dominant_colors(tmp_path):
+    p = tmp_path / "red.png"
+    Image.new("RGB", (64, 64), color=(255, 0, 0)).save(p)
+    colors = extract_dominant_colors(str(p), num_colors=1)
+    assert colors == ["#ff0000"]
