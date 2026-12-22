@@ -71,3 +71,13 @@ def profile():
             user.bio = str(data["bio"])[:300]
         db.session.commit()
     return jsonify({"user": user.to_dict()}), 200
+
+
+@users_bp.route("/users/dashboard", methods=["GET"])
+def dashboard():
+    """Return personalized dashboard summary for the authenticated user."""
+    from app.services.history_service import get_recent_history
+
+    user = _get_current_user()
+    recent = [entry.to_dict() for entry in get_recent_history(limit=10)]
+    return jsonify({"user": user.to_dict(), "recent_captions": recent}), 200
