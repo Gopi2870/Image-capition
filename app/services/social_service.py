@@ -57,3 +57,12 @@ def format_youtube_description(caption: str, tags: list[str] | None = None) -> s
     if tag_line:
         parts.append(tag_line)
     return "\n\n".join(parts)[:5000]
+
+
+def format_product_description(caption: str, product_name: str | None = None) -> str:
+    """Format an e-commerce product description from an image caption."""
+    clean = caption.strip().capitalize()
+    if not clean.endswith((".", "!", "?")):
+        clean += "."
+    title = f"{product_name.strip()}: " if product_name and product_name.strip() else ""
+    return f"{title}{clean} Designed for everyday quality and visual appeal."
