@@ -22,6 +22,9 @@ def generate_captions(
     num_captions: int = 1,
     min_length: int = 5,
     max_length: int = 50,
+    temperature: float = 1.0,
+    top_p: float = 0.9,
+    do_sample: bool = False,
     model_name: str = "Salesforce/blip-image-captioning-base",
     **generate_kwargs: Any,
 ) -> list[str]:
@@ -31,14 +34,21 @@ def generate_captions(
 
     if min_length < 1 or max_length < min_length:
         raise ValidationError("Invalid caption length bounds: require 1 <= min_length <= max_length.")
+    if not (0.0 < temperature <= 2.0):
+        raise ValidationError("Temperature must be in (0.0, 2.0].")
+    if not (0.0 < top_p <= 1.0):
+        raise ValidationError("top_p must be in (0.0, 1.0].")
 
     service = get_model_service(model_name)
     kwargs = dict(generate_kwargs)
     kwargs["min_length"] = min_length
     kwargs["max_length"] = max_length
+    if do_sample or num_captions > 1:
+        kwargs["do_sample"] = True
+        kwargs["temperature"] = temperature
+        kwargs["top_p"] = top_p
     if num_captions > 1:
         kwargs.setdefault("num_return_sequences", num_captions)
-        kwargs.setdefault("do_sample", True)
 
     results = service.predict(image_path, generate_kwargs=kwargs) if kwargs else service.predict(image_path)
     return [item["generated_text"].strip() for item in results]
