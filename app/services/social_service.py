@@ -76,3 +76,24 @@ def format_seo_description(caption: str, keyword: str | None = None) -> str:
     if len(clean) <= 160:
         return clean
     return clean[:157].rstrip() + "..."
+
+
+TONE_PREFIXES: dict[str, str] = {
+    "neutral": "",
+    "casual": "Just capturing this moment: ",
+    "professional": "A closer look at ",
+    "witty": "Plot twist: ",
+    "inspirational": "Every frame tells a story — ",
+}
+
+
+def apply_caption_tone(caption: str, tone: str = "neutral") -> str:
+    """Apply a stylistic tone to a caption."""
+    from app.exceptions import ValidationError
+
+    key = tone.lower().strip()
+    if key not in TONE_PREFIXES:
+        raise ValidationError(f"Unsupported caption tone: {tone}")
+    prefix = TONE_PREFIXES[key]
+    clean = caption.strip()
+    return f"{prefix}{clean}" if prefix else clean

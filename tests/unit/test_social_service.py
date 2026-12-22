@@ -1,6 +1,7 @@
 """Unit tests for social media caption formatting service."""
 
 from app.services.social_service import (
+    apply_caption_tone,
     format_facebook_caption,
     format_instagram_caption,
     format_linkedin_caption,
@@ -54,3 +55,12 @@ def test_format_seo_description_respects_160_limit():
     result = format_seo_description(long_cap, keyword="AI Vision")
     assert len(result) <= 160
     assert result.startswith("AI Vision - ")
+
+
+def test_apply_caption_tone():
+    import pytest
+    from app.exceptions import ValidationError
+
+    assert apply_caption_tone("a mountain view", "inspirational").startswith("Every frame")
+    with pytest.raises(ValidationError, match="Unsupported caption tone"):
+        apply_caption_tone("a mountain view", "unknown")
