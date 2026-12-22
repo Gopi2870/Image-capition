@@ -2,6 +2,7 @@
 
 from app.services.social_service import (
     apply_caption_tone,
+    enhance_with_emojis,
     format_facebook_caption,
     format_instagram_caption,
     format_linkedin_caption,
@@ -64,3 +65,10 @@ def test_apply_caption_tone():
     assert apply_caption_tone("a mountain view", "inspirational").startswith("Every frame")
     with pytest.raises(ValidationError, match="Unsupported caption tone"):
         apply_caption_tone("a mountain view", "unknown")
+
+
+def test_enhance_with_emojis():
+    result = enhance_with_emojis("a dog at the beach during sunset")
+    assert "🐶" in result
+    assert "🏖️" in result
+    assert "🌅" in result

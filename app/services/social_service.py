@@ -97,3 +97,30 @@ def apply_caption_tone(caption: str, tone: str = "neutral") -> str:
     prefix = TONE_PREFIXES[key]
     clean = caption.strip()
     return f"{prefix}{clean}" if prefix else clean
+
+
+EMOJI_MAP: dict[str, str] = {
+    "dog": "🐶",
+    "cat": "🐱",
+    "sunset": "🌅",
+    "ocean": "🌊",
+    "beach": "🏖️",
+    "coffee": "☕",
+    "food": "🍽️",
+    "mountain": "🏔️",
+    "car": "🚗",
+    "city": "🌆",
+}
+
+
+def enhance_with_emojis(caption: str, max_emojis: int = 3) -> str:
+    """Append relevant emojis to a caption based on detected keywords."""
+    words = [w.strip(".,!?").lower() for w in caption.split()]
+    emojis: list[str] = []
+    for word in words:
+        emoji = EMOJI_MAP.get(word)
+        if emoji and emoji not in emojis:
+            emojis.append(emoji)
+        if len(emojis) >= max_emojis:
+            break
+    return f"{caption.strip()} {' '.join(emojis)}".strip() if emojis else caption.strip()
