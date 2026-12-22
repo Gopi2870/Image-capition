@@ -7,6 +7,7 @@ from app.services.image_service import (
     classify_scene,
     detect_objects,
     extract_dominant_colors,
+    generate_alt_text,
     get_image_dimensions,
 )
 
@@ -52,3 +53,8 @@ def test_assess_image_quality(tmp_path):
     quality = assess_image_quality(str(p))
     assert quality["resolution_tier"] == "low"
     assert 120 <= quality["avg_brightness"] <= 135
+
+
+def test_generate_alt_text():
+    assert generate_alt_text("a photo of a dog in a park") == "A dog in a park"
+    assert len(generate_alt_text("x " * 100)) <= 125

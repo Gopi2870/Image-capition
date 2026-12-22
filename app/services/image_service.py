@@ -96,3 +96,12 @@ def extract_text_from_image(image_path: str) -> str:
             return pytesseract.image_to_string(img).strip()
     except ImportError:
         return ""
+
+
+def generate_alt_text(caption: str, max_length: int = 125) -> str:
+    """Generate concise WCAG-friendly alt text from a caption."""
+    clean = re.sub(r"^(an? )?(image|photo|picture) of ", "", caption.strip(), flags=re.IGNORECASE)
+    clean = clean.capitalize()
+    if len(clean) <= max_length:
+        return clean
+    return clean[: max_length - 3].rstrip() + "..."
