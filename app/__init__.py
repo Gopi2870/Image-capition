@@ -20,6 +20,10 @@ def create_app(config_name: Optional[str] = None, config_object: Any = None) -> 
     else:
         app.config.from_object(get_config(config_name))
 
+    from app.logging_config import setup_logging
+
+    setup_logging(app)
+
     from app.routes.main import main_bp
 
     app.register_blueprint(main_bp)
