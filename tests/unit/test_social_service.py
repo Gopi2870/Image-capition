@@ -5,6 +5,7 @@ from app.services.social_service import (
     format_instagram_caption,
     format_linkedin_caption,
     format_twitter_caption,
+    format_youtube_description,
 )
 
 
@@ -33,3 +34,9 @@ def test_format_twitter_caption_enforces_280_limit():
     result = format_twitter_caption(long_text, ["ai", "photo", "extra"])
     assert len(result) <= 280
     assert result.endswith("...")
+
+
+def test_format_youtube_description():
+    result = format_youtube_description("a drone shot of mountains", ["drone", "nature"])
+    assert "A drone shot of mountains." in result
+    assert "#drone" in result

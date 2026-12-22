@@ -45,3 +45,15 @@ def format_twitter_caption(caption: str, tags: list[str] | None = None) -> str:
     if len(combined) <= 280:
         return combined
     return combined[:277].rstrip() + "..."
+
+
+def format_youtube_description(caption: str, tags: list[str] | None = None) -> str:
+    """Format a YouTube video/short description (max 5,000 chars)."""
+    clean = caption.strip().capitalize()
+    if not clean.endswith((".", "!", "?")):
+        clean += "."
+    tag_line = " ".join(f"#{t.lstrip('#').lower()}" for t in (tags or [])[:15] if t.lstrip("#"))
+    parts = [clean, "Like and subscribe for more visual stories!"]
+    if tag_line:
+        parts.append(tag_line)
+    return "\n\n".join(parts)[:5000]
