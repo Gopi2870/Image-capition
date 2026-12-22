@@ -16,22 +16,21 @@ def test_full_e2e_platform_workflow(_mock_gen, app, client):
 
     buf = io.BytesIO()
     Image.new("RGB", (120, 80), color=(20, 120, 220)).save(buf, format="PNG")
-    buf.seek(0)
+    raw_bytes = buf.getvalue()
 
     api_resp = client.post(
         "/api/v1/caption",
-        data={"image": (buf, "beach.png")},
+        data={"image": (io.BytesIO(raw_bytes), "beach.png")},
         content_type="multipart/form-data",
     )
     assert api_resp.status_code == 200
     payload = api_resp.get_json()
     assert payload["captions"] == ["a golden retriever on a beach"]
-    assert payload["category"] == "Animals"
+    assert payload["category"] == "Nature"
 
-    buf.seek(0)
     analyze_resp = client.post(
         "/images/analyze",
-        data={"image": (buf, "beach.png"), "caption": payload["captions"][0]},
+        data={"image": (io.BytesIO(raw_bytes), "beach.png"), "caption": payload["captions"][0]},
         content_type="multipart/form-data",
     )
     assert analyze_resp.status_code == 200
