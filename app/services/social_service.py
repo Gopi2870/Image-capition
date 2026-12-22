@@ -34,3 +34,14 @@ def format_facebook_caption(caption: str, tags: list[str] | None = None) -> str:
         clean += "."
     hashtag_block = " ".join(format_facebook_hashtags(tags or []))
     return f"{clean}\n\n{hashtag_block}" if hashtag_block else clean
+
+
+def format_twitter_caption(caption: str, tags: list[str] | None = None) -> str:
+    """Format a caption and up to 2 hashtags for X/Twitter (max 280 chars)."""
+    clean = caption.strip().capitalize()
+    short_tags = [f"#{t.lstrip('#').lower()}" for t in (tags or [])[:2] if t.lstrip("#")]
+    hashtag_block = " ".join(short_tags)
+    combined = f"{clean} {hashtag_block}".strip() if hashtag_block else clean
+    if len(combined) <= 280:
+        return combined
+    return combined[:277].rstrip() + "..."
