@@ -13,3 +13,11 @@ def test_health_readiness(client):
     data = response.get_json()
     assert data["status"] == "ready"
     assert isinstance(data["model_loaded"], bool)
+
+
+def test_metrics_endpoint(client):
+    response = client.get("/metrics")
+    assert response.status_code == 200
+    data = response.get_json()
+    assert data["uptime_seconds"] >= 0
+    assert isinstance(data["model_loaded"], bool)
