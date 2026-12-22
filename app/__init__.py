@@ -1,10 +1,12 @@
 """Application factory for the AI Image Caption Generator."""
 
 from pathlib import Path
+from typing import Any, Optional
 from flask import Flask
+from app.config import get_config
 
 
-def create_app() -> Flask:
+def create_app(config_name: Optional[str] = None, config_object: Any = None) -> Flask:
     """Create and configure the Flask application instance."""
     root_dir = Path(__file__).resolve().parent.parent
     app = Flask(
@@ -12,6 +14,11 @@ def create_app() -> Flask:
         template_folder=str(root_dir / "templates"),
         static_folder=str(root_dir / "static"),
     )
+
+    if config_object is not None:
+        app.config.from_object(config_object)
+    else:
+        app.config.from_object(get_config(config_name))
 
     from app.routes.main import main_bp
 
