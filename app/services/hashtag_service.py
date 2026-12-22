@@ -74,3 +74,10 @@ def format_instagram_hashtags(tags: list[str], limit: int = 30) -> list[str]:
     unique = deduplicate_hashtags(tags)
     capped = unique[: min(limit, 30)]
     return [f"#{tag.lower()}" for tag in capped]
+
+
+def format_linkedin_hashtags(tags: list[str], limit: int = 5) -> list[str]:
+    """Format hashtags for LinkedIn (PascalCase, up to 5 professional tags)."""
+    unique = deduplicate_hashtags(tags)
+    capped = unique[: min(limit, 5)]
+    return [f"#{tag[0].upper() + tag[1:]}" if len(tag) > 1 else f"#{tag.upper()}" for tag in capped]

@@ -4,6 +4,7 @@ from app.services.hashtag_service import (
     deduplicate_hashtags,
     extract_keywords,
     format_instagram_hashtags,
+    format_linkedin_hashtags,
     generate_contextual_hashtags,
     score_hashtags,
 )
@@ -39,3 +40,10 @@ def test_format_instagram_hashtags_caps_at_30():
     formatted = format_instagram_hashtags(tags)
     assert len(formatted) == 30
     assert formatted[0] == "#tag0"
+
+
+def test_format_linkedin_hashtags_pascal_case_and_capped():
+    tags = ["tech", "ai", "coding", "python", "cloud", "extra"]
+    formatted = format_linkedin_hashtags(tags)
+    assert len(formatted) == 5
+    assert formatted[0] == "#Tech"
