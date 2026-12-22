@@ -1,6 +1,10 @@
 """Unit tests for hashtag intelligence service."""
 
-from app.services.hashtag_service import extract_keywords, generate_contextual_hashtags
+from app.services.hashtag_service import (
+    extract_keywords,
+    generate_contextual_hashtags,
+    score_hashtags,
+)
 
 
 def test_extract_keywords_filters_stopwords_and_short_words():
@@ -15,3 +19,9 @@ def test_generate_contextual_hashtags():
     assert "dog" in tags
     assert "dogsofinstagram" in tags
     assert "ocean" in tags
+
+
+def test_score_hashtags_ranks_source_keywords_higher():
+    scored = score_hashtags(["dog", "pet", "dog", "ocean"], ["dog"])
+    assert scored[0][0] == "dog"
+    assert scored[0][1] > scored[1][1]
