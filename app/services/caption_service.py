@@ -17,8 +17,27 @@ def get_caption_model(model_name: str = "Salesforce/blip-image-captioning-base")
     return _caption_model
 
 
+def generate_captions(
+    image_path: str,
+    num_captions: int = 1,
+    model_name: str = "Salesforce/blip-image-captioning-base",
+    **generate_kwargs: Any,
+) -> list[str]:
+    """Generate one or more captions for the given image file path."""
+    from app.services.model_service import get_model_service
+
+    service = get_model_service(model_name)
+    kwargs = dict(generate_kwargs)
+    if num_captions > 1:
+        kwargs.setdefault("num_return_sequences", num_captions)
+        kwargs.setdefault("do_sample", True)
+
+    results = service.predict(image_path, generate_kwargs=kwargs) if kwargs else service.predict(image_path)
+    return [item["generated_text"].strip() for item in results]
+
+
 def generate_caption(image_path: str) -> str:
-    """Generate a caption for the given image file path."""
+    """Generate a single caption for the given image file path."""
     model = get_caption_model()
     result = model(image_path)
     return result[0]["generated_text"]
