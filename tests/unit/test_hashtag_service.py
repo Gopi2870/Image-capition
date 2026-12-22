@@ -7,6 +7,7 @@ from app.services.hashtag_service import (
     format_instagram_hashtags,
     format_linkedin_hashtags,
     generate_contextual_hashtags,
+    merge_custom_hashtags,
     score_hashtags,
 )
 
@@ -55,3 +56,8 @@ def test_format_facebook_hashtags_capped():
     formatted = format_facebook_hashtags(tags)
     assert len(formatted) == 5
     assert formatted[0] == "#fun"
+
+
+def test_merge_custom_hashtags():
+    merged = merge_custom_hashtags(["nature", "sky"], ["#MyBrand!", "sky"])
+    assert merged == ["MyBrand", "nature", "sky"]
