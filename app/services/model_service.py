@@ -48,7 +48,8 @@ class BLIPModelService:
         """Run inference on an image path or PIL Image."""
         model = self.load()
         try:
-            return model(image_input, **kwargs)
+            with torch.inference_mode():
+                return model(image_input, **kwargs)
         except Exception as exc:
             logger.exception("BLIP inference failed")
             raise ModelInferenceError(f"Caption inference failed: {exc}") from exc
