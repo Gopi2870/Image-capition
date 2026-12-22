@@ -59,3 +59,23 @@ function initDragDropUploader(zoneEl, inputEl, onFileAccepted, onFileRejected) {
         if (onFileAccepted) onFileAccepted(file);
     });
 }
+
+function renderImagePreview(file, { previewImg, fileNameEl, fileSizeEl, placeholderEl, containerEl }) {
+    if (!file || !previewImg) return;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+        previewImg.src = e.target.result;
+        if (fileNameEl) fileNameEl.textContent = file.name;
+        if (fileSizeEl) fileSizeEl.textContent = `(${(file.size / 1024).toFixed(1)} KB)`;
+        if (placeholderEl) placeholderEl.style.display = 'none';
+        if (containerEl) containerEl.classList.add('active');
+    };
+    reader.readAsDataURL(file);
+}
+
+function clearImagePreview({ inputEl, previewImg, placeholderEl, containerEl }) {
+    if (inputEl) inputEl.value = '';
+    if (previewImg) previewImg.src = '';
+    if (containerEl) containerEl.classList.remove('active');
+    if (placeholderEl) placeholderEl.style.display = '';
+}
