@@ -1,5 +1,6 @@
 """Hashtag intelligence service: keyword extraction, scoring, and formatting."""
 
+from collections import Counter
 import re
 
 STOPWORDS = {
@@ -35,3 +36,21 @@ def generate_contextual_hashtags(keywords: list[str]) -> list[str]:
     for kw in keywords:
         candidates.extend(CONTEXT_MAP.get(kw, []))
     return candidates
+
+
+def score_hashtags(
+    candidates: list[str], source_keywords: list[str]
+) -> list[tuple[str, float]]:
+    """Score and rank hashtag candidates by relevance."""
+    counts = Counter(tag.lower() for tag in candidates)
+    source_set = {kw.lower() for kw in source_keywords}
+    scored: list[tuple[str, float]] = []
+    for tag, freq in counts.items():
+        score = float(freq)
+        if tag in source_set:
+            score += 2.0
+        if 4 <= len(tag) <= 15:
+            score += 1.0
+        scored.append((tag, score))
+    scored.sort(key=lambda item: (-item[1], item[0]))
+    return scored
