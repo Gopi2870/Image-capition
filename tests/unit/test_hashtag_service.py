@@ -1,6 +1,7 @@
 """Unit tests for hashtag intelligence service."""
 
 from app.services.hashtag_service import (
+    classify_caption_category,
     deduplicate_hashtags,
     extract_keywords,
     format_facebook_hashtags,
@@ -61,3 +62,9 @@ def test_format_facebook_hashtags_capped():
 def test_merge_custom_hashtags():
     merged = merge_custom_hashtags(["nature", "sky"], ["#MyBrand!", "sky"])
     assert merged == ["MyBrand", "nature", "sky"]
+
+
+def test_classify_caption_category():
+    assert classify_caption_category("a cute dog running on the grass") == "Animals"
+    assert classify_caption_category("a laptop on a wooden desk") == "Technology"
+    assert classify_caption_category("abstract geometric shapes") == "General"
