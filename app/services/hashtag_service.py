@@ -88,6 +88,29 @@ def merge_custom_hashtags(
     return deduplicate_hashtags(combined)
 
 
+CATEGORY_KEYWORDS: dict[str, set[str]] = {
+    "Nature": {"tree", "forest", "mountain", "sunset", "sky", "ocean", "beach", "flower", "grass"},
+    "Food": {"food", "coffee", "cake", "pizza", "meal", "restaurant", "plate", "drink"},
+    "Travel": {"travel", "city", "street", "building", "bridge", "hotel", "airport", "vacation"},
+    "Technology": {"laptop", "computer", "phone", "screen", "keyboard", "code", "desk"},
+    "Animals": {"dog", "cat", "bird", "horse", "animal", "pet", "puppy", "kitten"},
+    "People": {"person", "man", "woman", "child", "people", "smiling", "portrait"},
+}
+
+
+def classify_caption_category(caption: str) -> str:
+    """Classify a caption into a high-level content category."""
+    words = set(extract_keywords(caption, min_length=2))
+    best_category = "General"
+    best_hits = 0
+    for category, kw_set in CATEGORY_KEYWORDS.items():
+        hits = len(words & kw_set)
+        if hits > best_hits:
+            best_hits = hits
+            best_category = category
+    return best_category
+
+
 def format_linkedin_hashtags(tags: list[str], limit: int = 5) -> list[str]:
     """Format hashtags for LinkedIn (PascalCase, up to 5 professional tags)."""
     unique = deduplicate_hashtags(tags)
@@ -112,3 +135,26 @@ def merge_custom_hashtags(
     ]
     combined = [t for t in sanitized_custom if t] + list(generated_tags)
     return deduplicate_hashtags(combined)
+
+
+CATEGORY_KEYWORDS: dict[str, set[str]] = {
+    "Nature": {"tree", "forest", "mountain", "sunset", "sky", "ocean", "beach", "flower", "grass"},
+    "Food": {"food", "coffee", "cake", "pizza", "meal", "restaurant", "plate", "drink"},
+    "Travel": {"travel", "city", "street", "building", "bridge", "hotel", "airport", "vacation"},
+    "Technology": {"laptop", "computer", "phone", "screen", "keyboard", "code", "desk"},
+    "Animals": {"dog", "cat", "bird", "horse", "animal", "pet", "puppy", "kitten"},
+    "People": {"person", "man", "woman", "child", "people", "smiling", "portrait"},
+}
+
+
+def classify_caption_category(caption: str) -> str:
+    """Classify a caption into a high-level content category."""
+    words = set(extract_keywords(caption, min_length=2))
+    best_category = "General"
+    best_hits = 0
+    for category, kw_set in CATEGORY_KEYWORDS.items():
+        hits = len(words & kw_set)
+        if hits > best_hits:
+            best_hits = hits
+            best_category = category
+    return best_category
