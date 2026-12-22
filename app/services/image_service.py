@@ -1,6 +1,7 @@
 """Image intelligence service: dimensions, colors, quality, scene, and alt text."""
 
 import re
+from PIL import Image
 
 COMMON_OBJECTS = {
     "dog", "cat", "car", "tree", "person", "man", "woman", "child", "bike",
@@ -19,3 +20,13 @@ def detect_objects(caption: str) -> list[str]:
             seen.add(tok)
             found.append(tok)
     return found
+
+
+def classify_image_type(image_path: str) -> str:
+    """Classify image type based on format and color mode."""
+    with Image.open(image_path) as img:
+        if img.format == "GIF":
+            return "animated"
+        if img.mode in {"RGBA", "LA", "P"}:
+            return "graphic_with_alpha"
+        return "photograph"
