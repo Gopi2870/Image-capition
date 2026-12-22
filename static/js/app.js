@@ -21,3 +21,24 @@ function initCaptionEditor(captionEl, counterEl) {
     captionEl.addEventListener('input', updateCount);
     updateCount();
 }
+
+function copyToClipboard(text, btnEl) {
+    if (!navigator.clipboard) return;
+    navigator.clipboard.writeText(text).then(() => {
+        if (!btnEl) return;
+        const original = btnEl.textContent;
+        btnEl.textContent = 'Copied!';
+        btnEl.classList.add('copied');
+        setTimeout(() => {
+            btnEl.textContent = original;
+            btnEl.classList.remove('copied');
+        }, 1800);
+    });
+}
+
+function copyCaptionAndHashtags(captionId, hashtagsId, btnEl) {
+    const caption = document.getElementById(captionId)?.innerText?.trim() || '';
+    const hashtags = document.getElementById(hashtagsId)?.innerText?.trim() || '';
+    const combined = [caption, hashtags].filter(Boolean).join('\n\n');
+    copyToClipboard(combined, btnEl);
+}
