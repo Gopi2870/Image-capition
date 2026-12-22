@@ -14,3 +14,17 @@ def get_caption_library(page: int = 1, per_page: int = 20) -> dict:
         "page": pagination.page,
         "pages": pagination.pages,
     }
+
+
+def get_usage_statistics() -> dict:
+    """Compute overall captioning usage statistics."""
+    from collections import Counter
+
+    entries = CaptionHistory.query.all()
+    categories = Counter(e.category for e in entries)
+    favorites = sum(1 for e in entries if e.is_favorite)
+    return {
+        "total_captions": len(entries),
+        "favorite_count": favorites,
+        "category_breakdown": dict(categories),
+    }
