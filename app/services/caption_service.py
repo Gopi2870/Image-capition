@@ -20,14 +20,22 @@ def get_caption_model(model_name: str = "Salesforce/blip-image-captioning-base")
 def generate_captions(
     image_path: str,
     num_captions: int = 1,
+    min_length: int = 5,
+    max_length: int = 50,
     model_name: str = "Salesforce/blip-image-captioning-base",
     **generate_kwargs: Any,
 ) -> list[str]:
     """Generate one or more captions for the given image file path."""
+    from app.exceptions import ValidationError
     from app.services.model_service import get_model_service
+
+    if min_length < 1 or max_length < min_length:
+        raise ValidationError("Invalid caption length bounds: require 1 <= min_length <= max_length.")
 
     service = get_model_service(model_name)
     kwargs = dict(generate_kwargs)
+    kwargs["min_length"] = min_length
+    kwargs["max_length"] = max_length
     if num_captions > 1:
         kwargs.setdefault("num_return_sequences", num_captions)
         kwargs.setdefault("do_sample", True)

@@ -31,3 +31,11 @@ def test_generate_captions_multiple(mock_get_service):
     captions = generate_captions("dummy.jpg", num_captions=2)
     assert captions == ["a cat on a sofa", "a sleeping cat"]
     mock_service.predict.assert_called_once()
+
+
+def test_generate_captions_invalid_length():
+    import pytest
+    from app.exceptions import ValidationError
+
+    with pytest.raises(ValidationError, match="Invalid caption length bounds"):
+        generate_captions("dummy.jpg", min_length=20, max_length=10)
