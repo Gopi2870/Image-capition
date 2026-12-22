@@ -42,3 +42,11 @@ function copyCaptionAndHashtags(captionId, hashtagsId, btnEl) {
     const combined = [caption, hashtags].filter(Boolean).join('\n\n');
     copyToClipboard(combined, btnEl);
 }
+
+function debounce(fn, waitMs = 250) {
+    let timerId;
+    return (...args) => {
+        clearTimeout(timerId);
+        timerId = setTimeout(() => fn(...args), waitMs);
+    };
+}
