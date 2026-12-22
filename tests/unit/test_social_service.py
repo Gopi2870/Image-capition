@@ -4,6 +4,7 @@ from app.services.social_service import (
     format_facebook_caption,
     format_instagram_caption,
     format_linkedin_caption,
+    format_twitter_caption,
 )
 
 
@@ -25,3 +26,10 @@ def test_format_facebook_caption():
     result = format_facebook_caption("weekend picnic in the park", ["weekend", "park"])
     assert result.startswith("Weekend picnic in the park.")
     assert "#weekend" in result
+
+
+def test_format_twitter_caption_enforces_280_limit():
+    long_text = "a " * 200
+    result = format_twitter_caption(long_text, ["ai", "photo", "extra"])
+    assert len(result) <= 280
+    assert result.endswith("...")
