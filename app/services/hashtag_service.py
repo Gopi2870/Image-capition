@@ -76,6 +76,18 @@ def format_instagram_hashtags(tags: list[str], limit: int = 30) -> list[str]:
     return [f"#{tag.lower()}" for tag in capped]
 
 
+def merge_custom_hashtags(
+    generated_tags: list[str], custom_tags: list[str]
+) -> list[str]:
+    """Sanitize and merge user-provided custom hashtags with generated tags."""
+    sanitized_custom = [
+        re.sub(r"[^a-zA-Z0-9_]", "", tag.lstrip("#").strip())
+        for tag in custom_tags
+    ]
+    combined = [t for t in sanitized_custom if t] + list(generated_tags)
+    return deduplicate_hashtags(combined)
+
+
 def format_linkedin_hashtags(tags: list[str], limit: int = 5) -> list[str]:
     """Format hashtags for LinkedIn (PascalCase, up to 5 professional tags)."""
     unique = deduplicate_hashtags(tags)
@@ -88,3 +100,15 @@ def format_facebook_hashtags(tags: list[str], limit: int = 5) -> list[str]:
     unique = deduplicate_hashtags(tags)
     capped = unique[: min(limit, 5)]
     return [f"#{tag.lower()}" for tag in capped]
+
+
+def merge_custom_hashtags(
+    generated_tags: list[str], custom_tags: list[str]
+) -> list[str]:
+    """Sanitize and merge user-provided custom hashtags with generated tags."""
+    sanitized_custom = [
+        re.sub(r"[^a-zA-Z0-9_]", "", tag.lstrip("#").strip())
+        for tag in custom_tags
+    ]
+    combined = [t for t in sanitized_custom if t] + list(generated_tags)
+    return deduplicate_hashtags(combined)
