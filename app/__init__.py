@@ -32,8 +32,10 @@ def create_app(config_name: Optional[str] = None, config_object: Any = None) -> 
     from app.routes.main import main_bp
     from app.routes.health import health_bp
     from app.routes.users import users_bp
+    from app.routes.images import images_bp
 
     app.register_blueprint(main_bp)
     app.register_blueprint(health_bp)
     app.register_blueprint(users_bp)
+    app.register_blueprint(images_bp)
     return app
