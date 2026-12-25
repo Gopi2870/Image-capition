@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Visual Image Annotation Studio</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 1.5rem; }
+    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1rem; align-items: center; }
+    input, button { padding: 0.5rem 0.85rem; border-radius: 0.5rem; border: 1px solid #334155; background: #1e293b; color: #f8fafc; }
+    button.primary { background: #38bdf8; color: #0f172a; font-weight: 600; border: none; cursor: pointer; }
+    .workspace { display: grid; grid-template-columns: 1fr 320px; gap: 1.25rem; }
+    canvas { background: #1e293b; border: 1px solid #334155; border-radius: 0.5rem; max-width: 100%; cursor: crosshair; }
+    pre { background: #1e293b; border: 1px solid #334155; padding: 1rem; border-radius: 0.5rem; overflow: auto; max-height: 500px; }
+    @media (max-width: 900px) { .workspace { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>Visual Image Annotation Studio</h1>
+    <a href="/platform" style="color:#38bdf8;">Back to Platform</a>
+  </div>
+  <div class="toolbar">
+    <input type="file" id="studio-file" accept="image/*" />
+    <input type="text" id="box-label" placeholder="Label (e.g. person)" value="object" />
+    <button id="auto-detect" class="primary" type="button">Auto-Detect (API v2)</button>
+    <button id="undo-box" type="button">Undo</button>
+    <button id="clear-boxes" type="button">Clear</button>
+    <button id="export-json" class="primary" type="button">Export JSON</button>
+  </div>
+  <div class="workspace">
+    <canvas id="annotation-canvas" width="800" height="500"></canvas>
+    <div>
+      <h3>Annotations</h3>
+      <pre id="annotations-output">[]</pre>
+    </div>
+  </div>
+  <script src="{{ url_for('static', filename='js/studio.js') }}"></script>
+</body>
+</html>

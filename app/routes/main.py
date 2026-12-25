@@ -15,6 +15,12 @@ def platform_workspace():
     return render_template("platform.html")
 
 
+@main_bp.get("/studio")
+def annotation_studio():
+    """Render the Visual Image Annotation Studio."""
+    return render_template("studio.html")
+
+
 @main_bp.route("/", methods=["GET", "POST"])
 def home():
     """Render the home page and handle image captioning requests."""
