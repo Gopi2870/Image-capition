@@ -292,3 +292,75 @@ def export_batch_job_v2(job_id: str, fmt: str):
         return jsonify({"error": f"Unsupported export format: {fmt}"}), 400
     except KeyError as exc:
         return jsonify({"error": str(exc)}), 404
+
+
+@api_v2_bp.post("/auth/register")
+def register_v2():
+    """Register a new user account."""
+    from app.services.auth_service import AuthService
+
+    data = request.get_json(silent=True) or {}
+    username = data.get("username", "")
+    email = data.get("email", "")
+    password = data.get("password", "")
+    if not username or not email or not password:
+        return jsonify({"error": "username, email, and password are required."}), 400
+    try:
+        user = AuthService().register(username, email, password)
+        return jsonify({"id": user.id, "username": user.username, "email": user.email}), 201
+    except ValueError as exc:
+        return jsonify({"error": str(exc)}), 400
+
+
+@api_v2_bp.post("/auth/login")
+def login_v2():
+    """Authenticate a user account."""
+    from app.services.auth_service import AuthService
+
+    data = request.get_json(silent=True) or {}
+    user = AuthService().authenticate(data.get("username", ""), data.get("password", ""))
+    if not user:
+        return jsonify({"error": "Invalid username or password."}), 401
+    return jsonify({"id": user.id, "username": user.username, "email": user.email}), 200
+
+
+@api_v2_bp.get("/auth/profile/<username>")
+def profile_v2(username: str):
+    """Get public profile for a user."""
+    from app.services.auth_service import AuthService
+
+    try:
+        return jsonify(AuthService().get_profile(username)), 200
+    except KeyError as exc:
+        return jsonify({"error": str(exc)}), 404
+
+
+@api_v2_bp.get("/history")
+def list_history_v2():
+    """List caption history with optional search query and favorites filter."""
+    from app.repositories.caption_repository import CaptionRepository
+
+    repo = CaptionRepository()
+    query = request.args.get("q", "").strip()
+    favorites_only = request.args.get("favorites", "").lower() == "true"
+
+    if favorites_only:
+        items = repo.get_favorites()
+    elif query:
+        items = repo.search_by_text(query)
+    else:
+        items = repo.get_all()
+    return jsonify({"items": [item.to_dict() for item in items]}), 200
+
+
+@api_v2_bp.post("/history/<int:item_id>/favorite")
+def toggle_favorite_v2(item_id: int):
+    """Toggle favorite status on a caption history item."""
+    from app.repositories.caption_repository import CaptionRepository
+
+    repo = CaptionRepository()
+    item = repo.get_by_id(item_id)
+    if not item:
+        return jsonify({"error": f"Caption history item {item_id} not found."}), 404
+    updated = repo.update(item, is_favorite=not item.is_favorite)
+    return jsonify(updated.to_dict()), 200
