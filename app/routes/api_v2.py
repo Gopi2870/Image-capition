@@ -364,3 +364,81 @@ def toggle_favorite_v2(item_id: int):
         return jsonify({"error": f"Caption history item {item_id} not found."}), 404
     updated = repo.update(item, is_favorite=not item.is_favorite)
     return jsonify(updated.to_dict()), 200
+
+
+@api_v2_bp.post("/search")
+def nl_search_v2():
+    """Search images using a natural language query."""
+    from app.services.nl_search_service import NaturalLanguageSearchService
+
+    data = request.get_json(silent=True) or {}
+    query = data.get("query", "")
+    category = data.get("category")
+    favorites_only = bool(data.get("favorites_only", False))
+    hits = NaturalLanguageSearchService().search(
+        query=query, category=category, favorites_only=favorites_only
+    )
+    return jsonify({
+        "results": [
+            {
+                "id": h.id,
+                "image_filename": h.image_filename,
+                "caption": h.caption,
+                "category": h.category,
+                "is_favorite": h.is_favorite,
+                "score": h.score,
+            }
+            for h in hits
+        ]
+    }), 200
+
+
+@api_v2_bp.post("/transform")
+def transform_image_v2():
+    """Apply non-destructive image transformations and return base64 PNG."""
+    from app.services.image_transform_service import ImageTransformService, TransformOptions
+
+    try:
+        tmp_path = _save_temp_image()
+    except ValueError as exc:
+        return jsonify({"error": str(exc)}), 400
+    try:
+        opts = TransformOptions(
+            brightness=float(request.form.get("brightness", 1.0)),
+            contrast=float(request.form.get("contrast", 1.0)),
+            sharpness=float(request.form.get("sharpness", 1.0)),
+            grayscale=request.form.get("grayscale", "false").lower() == "true",
+        )
+        data_uri = ImageTransformService().transform_to_base64(tmp_path, opts)
+        return jsonify({"image_data_uri": data_uri}), 200
+    finally:
+        if os.path.exists(tmp_path):
+            os.remove(tmp_path)
+
+
+@api_v2_bp.post("/pipelines/run")
+def run_pipeline_v2():
+    """Run a multi-step processing pipeline on an uploaded image."""
+    from app.services.pipeline_service import PipelineService, PipelineStep
+
+    try:
+        tmp_path = _save_temp_image()
+    except ValueError as exc:
+        return jsonify({"error": str(exc)}), 400
+    try:
+        svc = PipelineService()
+        svc.register_handler("quality", lambda p, _: {"overall_score": _quality_service.analyze(p).overall_score})
+        svc.register_handler("caption", lambda p, params: {"caption": _caption_service.generate(p, mode=params.get("mode", "standard")).text})
+        steps_raw = request.form.get("steps", "quality,caption").split(",")
+        steps = [PipelineStep(s.strip()) for s in steps_raw if s.strip()]
+        res = svc.run_steps("ad-hoc", steps, tmp_path)
+        return jsonify({
+            "preset_name": res.preset_name,
+            "total_duration_ms": res.total_duration_ms,
+            "step_outputs": res.step_outputs,
+        }), 200
+    except KeyError as exc:
+        return jsonify({"error": str(exc)}), 400
+    finally:
+        if os.path.exists(tmp_path):
+            os.remove(tmp_path)
