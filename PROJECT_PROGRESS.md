@@ -1,13 +1,13 @@
 # AI Image Intelligence Platform — Project Progress
 
 ## Current Status
-- **Current Phase:** Phase 0: Repository Audit (Completed) -> Moving to Phase 1: Core Architecture
+- **Current Phase:** Phase 1: Core Architecture (In Progress)
 - **Base Branch:** `feature/pr-100-v1-release`
-- **Non-Blank LOC:** 2,961 (Baseline)
+- **Non-Blank LOC:** ~3,150
 - **Target Non-Blank LOC:** 50,000+
-- **Commit Count:** 101+ (starting from PR-101)
-- **PR Count:** 100 existing stacked PRs (PR-001 through PR-100) + PR-101 in progress
-- **Test Results:** 67 passed, 0 failed (`pytest -q` with `PYTHONPATH=.`)
+- **Commit Count:** 103
+- **PR Count:** 100 existing stacked PRs (PR-001 through PR-100) + PR-101, PR-102
+- **Test Results:** 70 passed, 0 failed (`pytest -q` with `PYTHONPATH=.`)
 - **Blockers:** None
 
 ## Baseline Audit Summary
@@ -20,6 +20,7 @@
 
 ## Completed Features
 - [x] **PR-101:** Phase 0 Repository Audit & `PROJECT_PROGRESS.md` baseline
+- [x] **PR-102:** Phase 1 Repository Layer (`BaseRepository`, `UserRepository`, `ImageRepository`, `CaptionRepository`, `CollectionRepository`) + unit tests
 
 ## Remaining Features (Phases 1–16)
 - [ ] Phase 1: Core Architecture (Repository layer, DI, Config, Model Lifecycle, Logging, Exceptions, Background Jobs)
