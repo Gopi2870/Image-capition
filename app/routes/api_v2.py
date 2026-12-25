@@ -231,3 +231,64 @@ def dataset_stats_v2(dataset_id: str):
 def analytics_summary_v2():
     """Get platform analytics summary."""
     return jsonify(_analytics_service.get_summary()), 200
+
+
+@api_v2_bp.post("/batch")
+def create_batch_job_v2():
+    """Create and run a batch processing job."""
+    data = request.get_json(silent=True) or {}
+    task_type = data.get("task_type", "caption")
+    image_paths = data.get("image_paths", [])
+    if not isinstance(image_paths, list) or not image_paths:
+        return jsonify({"error": "'image_paths' must be a non-empty list."}), 400
+    job = _batch_service.create_job(task_type, image_paths)
+    _batch_service.run_job(job.job_id, lambda p: {"processed": p, "task": task_type})
+    return jsonify({
+        "job_id": job.job_id,
+        "status": job.status,
+        "progress": job.progress,
+    }), 201
+
+
+@api_v2_bp.get("/batch/<job_id>")
+def get_batch_job_v2(job_id: str):
+    """Get batch job status and progress."""
+    try:
+        job = _batch_service.get_job(job_id)
+        return jsonify({
+            "job_id": job.job_id,
+            "task_type": job.task_type,
+            "status": job.status,
+            "progress": job.progress,
+            "total_items": len(job.items),
+        }), 200
+    except KeyError as exc:
+        return jsonify({"error": str(exc)}), 404
+
+
+@api_v2_bp.post("/batch/<job_id>/cancel")
+def cancel_batch_job_v2(job_id: str):
+    """Cancel a batch job."""
+    try:
+        job = _batch_service.cancel_job(job_id)
+        return jsonify({"job_id": job.job_id, "status": job.status}), 200
+    except KeyError as exc:
+        return jsonify({"error": str(exc)}), 404
+
+
+@api_v2_bp.get("/batch/<job_id>/export/<fmt>")
+def export_batch_job_v2(job_id: str, fmt: str):
+    """Export batch job results in json, csv, or zip format."""
+    from flask import Response
+
+    try:
+        fmt_lower = fmt.lower()
+        if fmt_lower == "json":
+            return Response(_batch_service.export_json(job_id), mimetype="application/json")
+        if fmt_lower == "csv":
+            return Response(_batch_service.export_csv(job_id), mimetype="text/csv")
+        if fmt_lower == "zip":
+            return Response(_batch_service.export_zip(job_id), mimetype="application/zip")
+        return jsonify({"error": f"Unsupported export format: {fmt}"}), 400
+    except KeyError as exc:
+        return jsonify({"error": str(exc)}), 404

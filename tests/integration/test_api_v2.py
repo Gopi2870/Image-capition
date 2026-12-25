@@ -54,3 +54,21 @@ def test_api_v2_translate_dataset_and_analytics(client):
     ana_resp = client.get("/api/v2/analytics")
     assert ana_resp.status_code == 200
     assert "total_events" in ana_resp.get_json()
+
+
+def test_api_v2_batch_endpoints(client):
+    """Batch create, status, cancel, and export endpoints should work."""
+    resp = client.post(
+        "/api/v2/batch",
+        json={"task_type": "caption", "image_paths": ["a.jpg", "b.jpg"]},
+    )
+    assert resp.status_code == 201
+    job_id = resp.get_json()["job_id"]
+
+    status_resp = client.get(f"/api/v2/batch/{job_id}")
+    assert status_resp.status_code == 200
+    assert status_resp.get_json()["progress"] == 100.0
+
+    csv_resp = client.get(f"/api/v2/batch/{job_id}/export/csv")
+    assert csv_resp.status_code == 200
+    assert "image_path,status,result,error" in csv_resp.get_data(as_text=True)
