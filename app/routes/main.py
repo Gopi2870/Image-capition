@@ -33,6 +33,24 @@ def models_dashboard():
     return render_template("models.html")
 
 
+@main_bp.get("/analytics")
+def analytics_dashboard():
+    """Render the Advanced Analytics Dashboard."""
+    return render_template("analytics.html")
+
+
+@main_bp.get("/batch")
+def batch_dashboard():
+    """Render the Batch Queue Dashboard."""
+    return render_template("batch.html")
+
+
+@main_bp.get("/similarity")
+def similarity_explorer():
+    """Render the Image Similarity Explorer."""
+    return render_template("similarity.html")
+
+
 @main_bp.route("/", methods=["GET", "POST"])
 def home():
     """Render the home page and handle image captioning requests."""

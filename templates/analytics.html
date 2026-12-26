@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Advanced Analytics Dashboard</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/analytics.css') }}" />
+</head>
+<body>
+  <header class="topbar">
+    <h1>Advanced Analytics Dashboard</h1>
+    <nav>
+      <a href="/platform">Platform</a>
+      <a href="/models">Models</a>
+      <a href="/datasets">Datasets</a>
+    </nav>
+  </header>
+  <section class="controls">
+    <select id="group-by">
+      <option value="daily">Daily</option>
+      <option value="weekly">Weekly</option>
+      <option value="monthly">Monthly</option>
+    </select>
+    <button id="refresh-analytics" type="button">Refresh</button>
+    <a href="/api/v2/analytics/export?fmt=csv" class="btn">Export CSV</a>
+    <a href="/api/v2/analytics/export?fmt=json" class="btn">Export JSON</a>
+    <a href="/api/v2/analytics/export?fmt=html" class="btn">Export HTML</a>
+  </section>
+  <section id="kpi-grid" class="grid"></section>
+  <section class="card">
+    <h2>Detailed Breakdown</h2>
+    <pre id="analytics-json">Loading...</pre>
+  </section>
+  <script src="{{ url_for('static', filename='js/analytics.js') }}"></script>
+</body>
+</html>

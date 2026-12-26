@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Batch Queue Dashboard</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 1.5rem; }
+    .card { background: #1e293b; border: 1px solid #334155; border-radius: 0.75rem; padding: 1.25rem; margin-bottom: 1rem; }
+    input, select, button { padding: 0.5rem 0.85rem; border-radius: 0.5rem; border: 1px solid #334155; background: #0f172a; color: #f8fafc; }
+    button.primary { background: #38bdf8; color: #0f172a; font-weight: 600; border: none; cursor: pointer; }
+    pre { background: #0f172a; padding: 1rem; border-radius: 0.5rem; overflow-x: auto; }
+  </style>
+</head>
+<body>
+  <h1>Batch Queue Dashboard</h1>
+  <div class="card">
+    <select id="batch-task">
+      <option value="caption">Captioning</option>
+      <option value="classify">Classification</option>
+      <option value="quality">Quality Analysis</option>
+    </select>
+    <input type="text" id="batch-paths" placeholder="img1.jpg, img2.jpg" value="sample1.jpg, sample2.jpg" />
+    <button id="run-batch" class="primary" type="button">Start Batch Job</button>
+  </div>
+  <div class="card">
+    <pre id="batch-output">Ready...</pre>
+  </div>
+  <script src="{{ url_for('static', filename='js/batch.js') }}"></script>
+</body>
+</html>
