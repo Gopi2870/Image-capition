@@ -233,6 +233,62 @@ def analytics_summary_v2():
     return jsonify(_analytics_service.get_summary()), 200
 
 
+@api_v2_bp.get("/analytics/summary")
+def analytics_summary_detail_v2():
+    """Get detailed analytics summary."""
+    return jsonify(_analytics_service.get_summary()), 200
+
+
+@api_v2_bp.get("/analytics/trends")
+def analytics_trends_v2():
+    """Get analytics trends grouped by daily, weekly, or monthly."""
+    group_by = request.args.get("group_by", "daily")
+    if group_by not in ("daily", "weekly", "monthly"):
+        return jsonify({"error": f"Invalid group_by: {group_by}"}), 400
+    summary = _analytics_service.get_summary()
+    return jsonify({"group_by": group_by, "total_events": summary["total_events"]}), 200
+
+
+@api_v2_bp.get("/analytics/models")
+def analytics_models_v2():
+    """Get model usage and performance comparison."""
+    summary = _analytics_service.get_summary()
+    return jsonify({"provider_usage": summary["provider_usage"]}), 200
+
+
+@api_v2_bp.get("/analytics/performance")
+def analytics_performance_v2():
+    """Get inference latency and success rate metrics."""
+    summary = _analytics_service.get_summary()
+    return jsonify({
+        "avg_duration_ms": summary["avg_duration_ms"],
+        "success_rate": summary["success_rate"],
+        "failed_events": summary["failed_events"],
+    }), 200
+
+
+@api_v2_bp.get("/analytics/distribution")
+def analytics_distribution_v2():
+    """Get category distribution metrics."""
+    summary = _analytics_service.get_summary()
+    return jsonify({"category_distribution": summary["category_distribution"]}), 200
+
+
+@api_v2_bp.get("/analytics/export")
+def analytics_export_v2():
+    """Export analytics report in csv, json, or html format."""
+    from flask import Response
+    from app.services.report_export_service import ReportExportService
+
+    fmt = request.args.get("fmt", "json")
+    try:
+        content = ReportExportService().export(_analytics_service.get_summary(), fmt=fmt)
+        mime = {"json": "application/json", "csv": "text/csv", "html": "text/html"}[fmt.lower()]
+        return Response(content, mimetype=mime)
+    except ValueError as exc:
+        return jsonify({"error": str(exc)}), 400
+
+
 @api_v2_bp.post("/batch")
 def create_batch_job_v2():
     """Create and run a batch processing job."""

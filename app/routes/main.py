@@ -33,6 +33,12 @@ def models_dashboard():
     return render_template("models.html")
 
 
+@main_bp.get("/analytics")
+def analytics_dashboard():
+    """Render the Advanced Analytics Dashboard."""
+    return render_template("analytics.html")
+
+
 @main_bp.route("/", methods=["GET", "POST"])
 def home():
     """Render the home page and handle image captioning requests."""
