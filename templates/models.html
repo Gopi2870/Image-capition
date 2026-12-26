@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Model Management Dashboard</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 1.5rem; }
+    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; }
+    .card { background: #1e293b; border: 1px solid #334155; border-radius: 0.75rem; padding: 1.25rem; margin-bottom: 1rem; }
+    button { padding: 0.45rem 0.85rem; border-radius: 0.5rem; border: 1px solid #334155; background: #38bdf8; color: #0f172a; font-weight: 600; cursor: pointer; }
+    pre { background: #0f172a; border: 1px solid #334155; padding: 1rem; border-radius: 0.5rem; overflow-x: auto; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>AI Model Management Dashboard</h1>
+    <a href="/platform" style="color:#38bdf8;">Back to Platform</a>
+  </div>
+  <div class="card">
+    <button id="refresh-models" type="button">Refresh Models</button>
+    <pre id="models-output">Loading...</pre>
+  </div>
+  <script src="{{ url_for('static', filename='js/models.js') }}"></script>
+</body>
+</html>

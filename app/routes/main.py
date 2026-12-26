@@ -27,6 +27,12 @@ def datasets_studio():
     return render_template("datasets.html")
 
 
+@main_bp.get("/models")
+def models_dashboard():
+    """Render the AI Model Management Dashboard."""
+    return render_template("models.html")
+
+
 @main_bp.route("/", methods=["GET", "POST"])
 def home():
     """Render the home page and handle image captioning requests."""
