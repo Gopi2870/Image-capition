@@ -39,6 +39,12 @@ def analytics_dashboard():
     return render_template("analytics.html")
 
 
+@main_bp.get("/batch")
+def batch_dashboard():
+    """Render the Batch Queue Dashboard."""
+    return render_template("batch.html")
+
+
 @main_bp.route("/", methods=["GET", "POST"])
 def home():
     """Render the home page and handle image captioning requests."""
