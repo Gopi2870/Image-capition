@@ -476,3 +476,37 @@ def export_persistent_dataset_coco_v2(dataset_id: int):
         return jsonify(PersistentDatasetService().export_coco(dataset_id)), 200
     except KeyError as exc:
         return jsonify({"error": str(exc)}), 404
+
+
+@api_v2_bp.get("/models")
+def list_models_v2():
+    """List registered AI models and device availability."""
+    import torch
+
+    device = "cuda" if torch.cuda.is_available() else "cpu"
+    return jsonify({
+        "device": device,
+        "models": _registry.list_providers(),
+    }), 200
+
+
+@api_v2_bp.post("/models/<name>/load")
+def load_model_v2(name: str):
+    """Load a registered AI model into memory."""
+    try:
+        provider = _registry.get(name)
+        provider.ensure_loaded()
+        return jsonify({"name": provider.name, "loaded": provider.is_loaded}), 200
+    except KeyError as exc:
+        return jsonify({"error": str(exc)}), 404
+
+
+@api_v2_bp.post("/models/<name>/unload")
+def unload_model_v2(name: str):
+    """Unload a registered AI model from memory."""
+    try:
+        provider = _registry.get(name)
+        provider.unload()
+        return jsonify({"name": provider.name, "loaded": provider.is_loaded}), 200
+    except KeyError as exc:
+        return jsonify({"error": str(exc)}), 404
