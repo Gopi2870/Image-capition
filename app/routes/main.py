@@ -21,6 +21,12 @@ def annotation_studio():
     return render_template("studio.html")
 
 
+@main_bp.get("/datasets")
+def datasets_studio():
+    """Render the Dataset Management Studio."""
+    return render_template("datasets.html")
+
+
 @main_bp.route("/", methods=["GET", "POST"])
 def home():
     """Render the home page and handle image captioning requests."""

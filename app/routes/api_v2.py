@@ -442,3 +442,37 @@ def run_pipeline_v2():
     finally:
         if os.path.exists(tmp_path):
             os.remove(tmp_path)
+
+
+@api_v2_bp.get("/datasets/persistent")
+def list_persistent_datasets_v2():
+    """List all persistent datasets."""
+    from app.services.persistent_dataset_service import PersistentDatasetService
+
+    return jsonify({"datasets": PersistentDatasetService().list_datasets()}), 200
+
+
+@api_v2_bp.post("/datasets/persistent")
+def create_persistent_dataset_v2():
+    """Create a persistent dataset."""
+    from app.services.persistent_dataset_service import PersistentDatasetService
+
+    data = request.get_json(silent=True) or {}
+    try:
+        ds = PersistentDatasetService().create_dataset(
+            data.get("name", ""), data.get("description", "")
+        )
+        return jsonify({"id": ds.id, "name": ds.name}), 201
+    except ValueError as exc:
+        return jsonify({"error": str(exc)}), 400
+
+
+@api_v2_bp.get("/datasets/persistent/<int:dataset_id>/export/coco")
+def export_persistent_dataset_coco_v2(dataset_id: int):
+    """Export a persistent dataset in COCO JSON format."""
+    from app.services.persistent_dataset_service import PersistentDatasetService
+
+    try:
+        return jsonify(PersistentDatasetService().export_coco(dataset_id)), 200
+    except KeyError as exc:
+        return jsonify({"error": str(exc)}), 404
