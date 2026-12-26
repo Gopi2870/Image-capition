@@ -9,6 +9,24 @@ from app.utils.image_utils import validate_image_file
 main_bp = Blueprint("main", __name__)
 
 
+@main_bp.get("/platform")
+def platform_workspace():
+    """Render the unified AI Image Intelligence Platform workspace."""
+    return render_template("platform.html")
+
+
+@main_bp.get("/studio")
+def annotation_studio():
+    """Render the Visual Image Annotation Studio."""
+    return render_template("studio.html")
+
+
+@main_bp.get("/datasets")
+def datasets_studio():
+    """Render the Dataset Management Studio."""
+    return render_template("datasets.html")
+
+
 @main_bp.route("/", methods=["GET", "POST"])
 def home():
     """Render the home page and handle image captioning requests."""

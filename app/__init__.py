@@ -40,4 +40,6 @@ def create_app(config_name: Optional[str] = None, config_object: Any = None) -> 
     app.register_blueprint(users_bp)
     app.register_blueprint(images_bp)
     app.register_blueprint(api_bp)
+    from app.routes.api_v2 import api_v2_bp
+    app.register_blueprint(api_v2_bp)
     return app
